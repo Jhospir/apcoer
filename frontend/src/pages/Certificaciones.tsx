@@ -30,7 +30,7 @@ const Certificaciones = () => {
 
   return (
     <div className="min-h-screen font-sans bg-white">
-      
+
       {/* HEADER SECTION */}
       <div className="py-20 bg-primary-50 lg:py-28">
         <div className="px-4 mx-auto text-center max-w-7xl sm:px-6 lg:px-8">
@@ -41,8 +41,8 @@ const Certificaciones = () => {
             Nuestras Certificaciones
           </h1>
           <p className="max-w-2xl mx-auto text-lg leading-relaxed text-gray-600">
-            La calidad de nuestro cacao no es solo una promesa; está respaldada por 
-            rigurosos estándares nacionales e internacionales. Conoce los sellos que 
+            La calidad de nuestro cacao no es solo una promesa; está respaldada por
+            rigurosos estándares nacionales e internacionales. Conoce los sellos que
             garantizan nuestro compromiso orgánico y ético.
           </p>
         </div>
@@ -56,10 +56,10 @@ const Certificaciones = () => {
               <div className="flex items-center justify-center w-16 h-16 mb-6 bg-gray-50 rounded-2xl">
                 {cert.icono}
               </div>
-              
+
               <h3 className="mb-2 text-2xl font-bold text-gray-900">{cert.nombre}</h3>
               <p className="mb-4 text-sm font-bold tracking-wider uppercase text-oro">Otorgado por: {cert.institucion}</p>
-              
+
               <p className="mb-6 leading-relaxed text-gray-600">
                 {cert.descripcion}
               </p>
@@ -79,19 +79,19 @@ const Certificaciones = () => {
 
       {/* BLOQUE DE TRAZABILIDAD (Call to Action) */}
       <div className="py-20 text-white bg-cacao">
-        
+
         <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
-          
+
           <div className="flex flex-col items-center gap-12 lg:flex-row">
-            
+
             <div className="lg:w-1/2">
-            
+
               <h2 className="mb-6 text-3xl font-bold md:text-4xl">
                 Trazabilidad Transparente
               </h2>
               <p className="mb-8 text-lg leading-relaxed text-gray-300">
-                Cada grano de nuestro cacao está meticulosamente registrado. Gracias a nuestro 
-                software de trazabilidad, puedes verificar el estado de certificación orgánica 
+                Cada grano de nuestro cacao está meticulosamente registrado. Gracias a nuestro
+                software de trazabilidad, puedes verificar el estado de certificación orgánica
                 de la parcela de origen utilizando simplemente el código QR de tu lote.
               </p>
               <ul className="mb-8 space-y-4">
@@ -108,16 +108,16 @@ const Certificaciones = () => {
                 Verificar un Lote Ahora
               </a>
             </div>
-            
+
             <div className="relative lg:w-1/2">
               <div className="overflow-hidden bg-gray-800 shadow-2xl aspect-square md:aspect-video lg:aspect-square rounded-3xl">
-                <img 
-                  src="https://images.unsplash.com/photo-1596547609652-9cb5d8d769f1?auto=format&fit=crop&q=80" 
-                  alt="Agricultor en parcela certificada" 
+                <img
+                  src="https://i.postimg.cc/6q8pNb5s/cacao2.jpg"
+                  alt="Agricultor en parcela certificada"
                   className="object-cover w-full h-full opacity-80"
                 />
               </div>
-              
+
               {/* Badge Flotante */}
               <div className="absolute p-6 bg-white shadow-xl -bottom-6 -left-6 rounded-2xl">
                 <div className="flex items-center gap-4">

@@ -8,7 +8,7 @@ async function runMigration() {
     // Add new columns to producto
     await client.query(`
       ALTER TABLE producto 
-      ADD COLUMN IF NOT EXISTS imagen_url VARCHAR(255),
+      ADD COLUMN IF NOT EXISTS imagen_url TEXT,
       ADD COLUMN IF NOT EXISTS descripcion TEXT,
       ADD COLUMN IF NOT EXISTS organico BOOLEAN DEFAULT true,
       ADD COLUMN IF NOT EXISTS certificaciones JSONB DEFAULT '[]',
@@ -28,7 +28,7 @@ async function runMigration() {
         85.00, 
         2450.00, 
         true, 
-        'https://images.unsplash.com/photo-1558234380-53bc180dc35b?auto=format&fit=crop&q=80', 
+        '/uploads/1783599224853_cacaoGrano.jpeg', 
         'Producido por más de 200 socios en El Abra, Cochabamba. Grano de exportación, secado al sol.', 
         true, 
         '["SENASAG", "FLO", "SPG"]', 
@@ -41,7 +41,7 @@ async function runMigration() {
         120.00, 
         800.00, 
         true, 
-        'https://images.unsplash.com/photo-1620189507195-68309c04c4d0?auto=format&fit=crop&q=80', 
+        '/uploads/1783599263116_pastachocolates.png', 
         'Procesado artesanalmente, sin azúcar añadida. Ideal para chocolatería fina.', 
         true, 
         '["SENASAG", "SPG"]', 
@@ -54,7 +54,7 @@ async function runMigration() {
         150.00, 
         450.00, 
         true, 
-        'https://images.unsplash.com/photo-1615486171431-7bc9b371ed50?auto=format&fit=crop&q=80', 
+        '/uploads/1783599286784_cacaopolvos.jpg', 
         'Extracción en frío para conservar todas sus propiedades cosméticas y alimenticias.', 
         true, 
         '["SENASAG"]', 

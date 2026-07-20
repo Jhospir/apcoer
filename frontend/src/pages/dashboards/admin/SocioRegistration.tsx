@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../utils/api';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { User, Mail, Phone, Lock, CreditCard, Building, ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
@@ -34,7 +35,7 @@ const SocioRegistration = () => {
     setSuccess(false);
 
     try {
-      const response = await fetch('http://localhost:5000/api/usuarios/socios', {
+      const response = await fetch(`${API_BASE_URL}/usuarios/socios`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

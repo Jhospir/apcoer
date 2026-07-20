@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Lock, Mail, Leaf } from 'lucide-react';
+import { Lock, Mail, Leaf, Eye, EyeOff } from 'lucide-react';
+import { apiFetch } from '../utils/api';
 
 const Login = () => {
-  const [email, setEmail] = useState('josechoque10199@gmail.com');
-  const [password, setPassword] = useState('jose#1243');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
@@ -17,18 +19,10 @@ const Login = () => {
     setIsLoading(true);
 
     try {
-      // Intentar conectarse al backend si está corriendo
-      const response = await fetch('http://localhost:5000/api/auth/login', {
+      const data = await apiFetch('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
+        body: { email, password },
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Error al iniciar sesión');
-      }
 
       login(data.token, data.user);
 
@@ -62,18 +56,18 @@ const Login = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-primary-50 bg-login-pattern relative overflow-hidden">
-      
+
       {/* Elementos flotantes decorativos */}
       <div className="absolute top-20 left-20 w-64 h-64 bg-oro/10 rounded-full blur-3xl animate-float"></div>
       <div className="absolute bottom-20 right-20 w-72 h-72 bg-cacao/10 rounded-full blur-3xl animate-float-delayed"></div>
-      
+
       <div className="max-w-md w-full space-y-8 glass-panel p-10 relative z-10">
-        
+
         <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-oro via-hoja to-cacao rounded-t-3xl"></div>
-        
+
         <div className="animate-float">
           <div className="mx-auto w-20 h-20 bg-gradient-to-br from-cacao to-primary-900 rounded-2xl flex items-center justify-center shadow-xl rotate-3 hover:rotate-0 transition-transform duration-300">
-             <Leaf className="h-10 w-10 text-oro" />
+            <Leaf className="h-10 w-10 text-oro" />
           </div>
           <h2 className="mt-8 text-center text-4xl font-display font-extrabold text-gray-900 tracking-tight">
             APCOER
@@ -89,7 +83,7 @@ const Login = () => {
               <p className="text-sm text-red-700 font-medium">{error}</p>
             </div>
           )}
-          
+
           <div className="space-y-5">
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none transition-colors group-focus-within:text-cacao">
@@ -106,7 +100,7 @@ const Login = () => {
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
-            
+
             <div className="relative group">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <Lock className="h-5 w-5 text-gray-400 group-focus-within:text-cacao transition-colors" />
@@ -114,13 +108,21 @@ const Login = () => {
               <input
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? 'text' : 'password'}
                 required
-                className="appearance-none rounded-xl relative block w-full px-4 py-3.5 pl-12 border border-gray-200 bg-white/70 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-cacao focus:border-transparent focus:bg-white transition-all sm:text-sm shadow-sm"
+                className="appearance-none rounded-xl relative block w-full px-4 py-3.5 pl-12 pr-10 border border-gray-200 bg-white/70 placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-2 focus:ring-cacao focus:border-transparent focus:bg-white transition-all sm:text-sm shadow-sm"
                 placeholder="Contraseña"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-cacao transition-colors"
+                title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
             </div>
           </div>
 
@@ -160,6 +162,13 @@ const Login = () => {
                 </span>
               ) : 'Acceder al Sistema'}
             </button>
+          </div>
+
+          <div className="text-center text-sm text-gray-600 mt-4">
+            ¿No tienes una cuenta?{' '}
+            <Link to="/register" className="font-bold text-cacao hover:text-primary-700 transition-colors">
+              Regístrate como Cliente
+            </Link>
           </div>
         </form>
       </div>

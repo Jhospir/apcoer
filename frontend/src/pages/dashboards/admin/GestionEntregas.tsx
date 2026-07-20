@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../utils/api';
 import React, { useState, useEffect } from 'react';
 import { Package, Search, Trash2, QrCode, FileText, Edit, Printer, X, Scale, AlertCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -18,6 +19,7 @@ interface Entrega {
   tipo_cacao?: string;
   precio_compra?: string;
   total_pago?: string | number;
+  producto_id?: number | string;
 }
 
 interface Socio {
@@ -45,6 +47,7 @@ const GestionEntregas = () => {
   const [socios, setSocios] = useState<Socio[]>([]);
   const [parcelas, setParcelas] = useState<Parcela[]>([]);
   const [parcelasFiltradas, setParcelasFiltradas] = useState<Parcela[]>([]);
+  const [productos, setProductos] = useState<{ id: number; nombre: string }[]>([]);
 
   // Modals state
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -64,14 +67,15 @@ const GestionEntregas = () => {
     parcela_id: '',
     peso_kg: '',
     calidad: 'Primera',
-    tipo_cacao: 'Grano',
+    tipo_cacao: '',
+    producto_id: '',
     precio_compra: ''
   });
 
   const fetchEntregas = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/acopio/entregas', {
+      const response = await fetch(`${API_BASE_URL}/acopio/entregas`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -92,20 +96,23 @@ const GestionEntregas = () => {
       const token = localStorage.getItem('token');
       const headers = { 'Authorization': `Bearer ${token}` };
 
-      const [usersRes, parcelasRes] = await Promise.all([
-        fetch('http://localhost:5000/api/usuarios', { headers }),
-        fetch('http://localhost:5000/api/acopio/parcelas', { headers })
+      const [usersRes, parcelasRes, prodRes] = await Promise.all([
+        fetch(`${API_BASE_URL}/usuarios`, { headers }),
+        fetch(`${API_BASE_URL}/acopio/parcelas`, { headers }),
+        fetch(`${API_BASE_URL}/productos`)
       ]);
 
-      if (usersRes.ok && parcelasRes.ok) {
+      if (usersRes.ok && parcelasRes.ok && prodRes.ok) {
         const allUsers = await usersRes.json();
         const allParcelas = await parcelasRes.json();
+        const allProducts = await prodRes.json();
         
         setSocios(allUsers.filter((u: any) => u.rol === 'Socio' && u.socio_id));
         setParcelas(allParcelas);
+        setProductos(allProducts);
       }
     } catch (err) {
-      console.error('Error fetching socio and parcela list for editing:', err);
+      console.error('Error fetching socio, parcela, and product list for editing:', err);
     }
   };
 
@@ -158,7 +165,8 @@ const GestionEntregas = () => {
       parcela_id: matchedParcela ? matchedParcela.id.toString() : '',
       peso_kg: entrega.peso_kg,
       calidad: entrega.calidad,
-      tipo_cacao: entrega.tipo_cacao || 'Grano',
+      tipo_cacao: entrega.tipo_cacao || '',
+      producto_id: entrega.producto_id ? entrega.producto_id.toString() : '',
       precio_compra: entrega.precio_compra || ''
     });
     setModalError('');
@@ -188,7 +196,8 @@ const GestionEntregas = () => {
           calidad: editForm.calidad,
           tipo_cacao: editForm.tipo_cacao,
           precio_compra: parseFloat(editForm.precio_compra) || 0,
-          total_pago: editTotalPago
+          total_pago: editTotalPago,
+          producto_id: editForm.producto_id ? parseInt(editForm.producto_id) : null
         })
       });
 
@@ -243,9 +252,9 @@ const GestionEntregas = () => {
   };
 
   const filteredEntregas = entregas.filter(e => 
-    e.codigo_qr.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    e.socio_nombre.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    e.parcela_codigo.toLowerCase().includes(searchTerm.toLowerCase())
+    (e.codigo_qr || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (e.socio_nombre || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    (e.parcela_codigo || '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -514,18 +523,26 @@ const GestionEntregas = () => {
               </div>
 
               <div className="grid grid-cols-2 gap-4">
-                {/* TIPO DE CACAO */}
+                {/* PRODUCTO VINCULADO (STOCK) */}
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Tipo de Cacao</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wider">Producto Destino</label>
                   <select
                     required
-                    value={editForm.tipo_cacao}
-                    onChange={(e) => setEditForm({ ...editForm, tipo_cacao: e.target.value })}
+                    value={editForm.producto_id}
+                    onChange={(e) => {
+                      const selectedProd = productos.find(p => p.id.toString() === e.target.value);
+                      setEditForm({ 
+                        ...editForm, 
+                        producto_id: e.target.value,
+                        tipo_cacao: selectedProd ? selectedProd.nombre : ''
+                      });
+                    }}
                     className="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-oro focus:border-oro transition-all"
                   >
-                    <option value="Grano">Cacao en Grano</option>
-                    <option value="Baba">Cacao en Baba</option>
-                    <option value="Mazorca">Mazorca de Cacao</option>
+                    <option value="">Seleccione un producto...</option>
+                    {productos.map(p => (
+                      <option key={p.id} value={p.id}>{p.nombre}</option>
+                    ))}
                   </select>
                 </div>
 

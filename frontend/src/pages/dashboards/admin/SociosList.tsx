@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../utils/api';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Users, Plus, Search, MapPin, Phone, Mail, Loader2 } from 'lucide-react';
@@ -24,7 +25,7 @@ const SociosList = () => {
   useEffect(() => {
     const fetchSocios = async () => {
       try {
-        const response = await fetch('http://localhost:5000/api/usuarios/socios', {
+        const response = await fetch(`${API_BASE_URL}/usuarios/socios`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }

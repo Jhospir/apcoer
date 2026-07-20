@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../utils/api';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { Users, Plus, X, Shield, Mail, Phone, Briefcase, Edit2, CheckSquare } from 'lucide-react';
@@ -58,9 +59,9 @@ const GestionUsuarios = () => {
       const headers = { 'Authorization': `Bearer ${token}` };
 
       const [usersRes, rolesRes, permisosRes] = await Promise.all([
-        fetch('http://localhost:5000/api/usuarios', { headers }),
-        fetch('http://localhost:5000/api/usuarios/roles', { headers }),
-        fetch('http://localhost:5000/api/usuarios/permisos_lista', { headers })
+        fetch(`${API_BASE_URL}/usuarios`, { headers }),
+        fetch(`${API_BASE_URL}/usuarios/roles`, { headers }),
+        fetch(`${API_BASE_URL}/usuarios/permisos_lista`, { headers })
       ]);
 
       if (usersRes.ok) setUsuarios(await usersRes.json());
@@ -92,7 +93,7 @@ const GestionUsuarios = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/usuarios', {
+      const response = await fetch(`${API_BASE_URL}/usuarios`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
         body: JSON.stringify(formData)

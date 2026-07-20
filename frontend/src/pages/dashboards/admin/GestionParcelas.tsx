@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../../utils/api';
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { Map, Plus, X, Edit2, Trash2, CheckCircle2, XCircle, Search } from 'lucide-react';
@@ -25,6 +26,9 @@ interface Parcela {
   lat: number;
   lng: number;
   socio_nombre: string;
+  variedad?: string;
+  anio_plantacion?: number;
+  etapa?: string;
 }
 
 interface Socio {
@@ -63,6 +67,9 @@ const GestionParcelas = () => {
     codigo: '',
     hectareas: '',
     estado_organico: true,
+    variedad: 'Cacao Criollo',
+    anio_plantacion: new Date().getFullYear(),
+    etapa: 'Desarrollo vegetativo'
   });
   const [position, setPosition] = useState<[number, number] | null>(null);
 
@@ -73,8 +80,8 @@ const GestionParcelas = () => {
 
       // Fetch parcelas and socios
       const [parcelasRes, usersRes] = await Promise.all([
-        fetch('http://localhost:5000/api/acopio/parcelas', { headers }),
-        fetch('http://localhost:5000/api/usuarios', { headers })
+        fetch(`${API_BASE_URL}/acopio/parcelas`, { headers }),
+        fetch(`${API_BASE_URL}/usuarios`, { headers })
       ]);
 
       if (parcelasRes.ok) setParcelas(await parcelasRes.json());
@@ -92,12 +99,26 @@ const GestionParcelas = () => {
   }, []);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const value = e.target.type === 'checkbox' ? (e.target as HTMLInputElement).checked : e.target.value;
-    setFormData({ ...formData, [e.target.name]: value });
+    const { name, value, type } = e.target;
+    const finalValue = type === 'checkbox' 
+      ? (e.target as HTMLInputElement).checked 
+      : name === 'anio_plantacion' 
+        ? parseInt(value) || new Date().getFullYear() 
+        : value;
+    setFormData({ ...formData, [name]: finalValue });
   };
 
   const resetForm = () => {
-    setFormData({ id: 0, socio_id: '', codigo: '', hectareas: '', estado_organico: true });
+    setFormData({ 
+      id: 0, 
+      socio_id: '', 
+      codigo: '', 
+      hectareas: '', 
+      estado_organico: true,
+      variedad: 'Cacao Criollo',
+      anio_plantacion: new Date().getFullYear(),
+      etapa: 'Desarrollo vegetativo'
+    });
     setPosition(null);
     setError('');
     setIsEditing(false);
@@ -124,7 +145,7 @@ const GestionParcelas = () => {
         lng: position ? position[1] : undefined
       };
 
-      let url = 'http://localhost:5000/api/acopio/parcelas';
+      let url = `${API_BASE_URL}/acopio/parcelas`;
       let method = 'POST';
 
       if (isEditing) {
@@ -171,7 +192,10 @@ const GestionParcelas = () => {
       socio_id: p.socio_id.toString(),
       codigo: p.codigo,
       hectareas: p.hectareas,
-      estado_organico: p.estado_organico
+      estado_organico: p.estado_organico,
+      variedad: p.variedad || 'Cacao Criollo',
+      anio_plantacion: p.anio_plantacion || 2024,
+      etapa: p.etapa || 'Desarrollo vegetativo'
     });
     setPosition([p.lat, p.lng]);
     setIsEditing(true);
@@ -218,6 +242,8 @@ const GestionParcelas = () => {
               <th className="pb-4 font-semibold">Código</th>
               <th className="pb-4 font-semibold">Socio Propietario</th>
               <th className="pb-4 font-semibold">Hectáreas</th>
+              <th className="pb-4 font-semibold">Variedad</th>
+              <th className="pb-4 font-semibold">Año / Etapa</th>
               <th className="pb-4 font-semibold">Ubicación (Lat, Lng)</th>
               <th className="pb-4 font-semibold">Estado</th>
               <th className="pb-4 font-semibold text-right">Acciones</th>
@@ -229,7 +255,12 @@ const GestionParcelas = () => {
                 <td className="py-4 font-bold text-cacao">{p.codigo}</td>
                 <td className="py-4 text-gray-800">{p.socio_nombre}</td>
                 <td className="py-4 text-gray-600">{p.hectareas} ha</td>
-                <td className="py-4 text-gray-500 text-sm">
+                <td className="py-4 font-medium text-gray-700">{p.variedad || 'Cacao Criollo'}</td>
+                <td className="py-4 text-gray-500 text-xs">
+                  <div>Año: {p.anio_plantacion || 2024}</div>
+                  <div className="text-[10px] bg-hoja/10 text-hoja font-bold px-1.5 py-0.5 rounded border border-hoja/20 w-fit mt-1">{p.etapa || 'Desarrollo vegetativo'}</div>
+                </td>
+                <td className="py-4 text-gray-500 text-xs font-mono">
                   {p.lat?.toFixed(5)}, {p.lng?.toFixed(5)}
                 </td>
                 <td className="py-4">
@@ -289,7 +320,7 @@ const GestionParcelas = () => {
                   </select>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">Código (Ej. P-001) *</label>
                     <input type="text" name="codigo" required value={formData.codigo} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-cacao focus:border-cacao" />
@@ -298,6 +329,31 @@ const GestionParcelas = () => {
                     <label className="block text-sm font-medium text-gray-700 mb-1">Hectáreas *</label>
                     <input type="number" step="0.01" name="hectareas" required value={formData.hectareas} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-cacao focus:border-cacao" />
                   </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Variedad de Cacao</label>
+                    <select name="variedad" value={formData.variedad} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-cacao focus:border-cacao bg-white">
+                      <option value="Cacao Criollo">Cacao Criollo</option>
+                      <option value="Cacao Forastero">Cacao Forastero</option>
+                      <option value="Cacao Trinitario">Cacao Trinitario</option>
+                      <option value="Cacao Híbrido">Cacao Híbrido</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Año de Plantación</label>
+                    <input type="number" min="1990" max="2030" name="anio_plantacion" value={formData.anio_plantacion} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-cacao focus:border-cacao" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Etapa de la Producción</label>
+                  <select name="etapa" value={formData.etapa} onChange={handleChange} className="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-cacao focus:border-cacao bg-white">
+                    <option value="Desarrollo vegetativo">Desarrollo vegetativo</option>
+                    <option value="Floración y fructificación">Floración y fructificación</option>
+                    <option value="Cosecha">Cosecha</option>
+                  </select>
                 </div>
 
                 <div className="flex items-center gap-2 mt-4 p-4 bg-primary-50 rounded-xl border border-primary-100">

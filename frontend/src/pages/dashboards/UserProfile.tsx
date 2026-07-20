@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '../../utils/api';
 import React, { useState, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { 
@@ -73,7 +74,7 @@ const UserProfile = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/auth/perfil', {
+      const response = await fetch(`${API_BASE_URL}/auth/perfil`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',

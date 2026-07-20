@@ -1,7 +1,9 @@
+import { API_BASE_URL } from '../../../utils/api';
 import React, { useState, useEffect } from 'react';
 import { PackagePlus, Scale, AlertCircle, CheckCircle2, QrCode, Printer, Map } from 'lucide-react';
 import DashboardLayout from '../../../components/DashboardLayout';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../../../context/AuthContext';
 
 interface Socio {
   id: number;
@@ -18,6 +20,7 @@ interface Parcela {
 }
 
 const RegistrarEntrega = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [socios, setSocios] = useState<Socio[]>([]);
   const [parcelas, setParcelas] = useState<Parcela[]>([]);
@@ -39,12 +42,14 @@ const RegistrarEntrega = () => {
     total_pago: number;
   } | null>(null);
 
+  const [productos, setProductos] = useState<{ id: number; nombre: string }[]>([]);
   const [formData, setFormData] = useState({
     socio_id: '',
     parcela_id: '',
     peso_kg: '',
     calidad: 'Primera',
-    tipo_cacao: 'Grano',
+    tipo_cacao: '',
+    producto_id: '',
     precio_compra: ''
   });
 
@@ -54,17 +59,20 @@ const RegistrarEntrega = () => {
         const token = localStorage.getItem('token');
         const headers = { 'Authorization': `Bearer ${token}` };
 
-        const [usersRes, parcelasRes] = await Promise.all([
-          fetch('http://localhost:5000/api/usuarios', { headers }),
-          fetch('http://localhost:5000/api/acopio/parcelas', { headers })
+        const [usersRes, parcelasRes, prodRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/usuarios`, { headers }),
+          fetch(`${API_BASE_URL}/acopio/parcelas`, { headers }),
+          fetch(`${API_BASE_URL}/productos`)
         ]);
 
-        if (usersRes.ok && parcelasRes.ok) {
+        if (usersRes.ok && parcelasRes.ok && prodRes.ok) {
           const allUsers = await usersRes.json();
           const allParcelas = await parcelasRes.json();
+          const allProducts = await prodRes.json();
           
           setSocios(allUsers.filter((u: any) => u.rol === 'Socio' && u.socio_id));
           setParcelas(allParcelas);
+          setProductos(allProducts);
         }
       } catch (err) {
         console.error('Error fetching data:', err);
@@ -89,10 +97,22 @@ const RegistrarEntrega = () => {
   }, [formData.socio_id, parcelas]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    console.log(`Input change - Name: ${name}, Value: ${value}`);
+    if (name === 'producto_id') {
+      const selectedProd = productos.find(p => p.id.toString() === value);
+      setFormData(prev => ({ 
+        ...prev, 
+        producto_id: value, 
+        tipo_cacao: selectedProd ? selectedProd.nombre : '' 
+      }));
+    } else {
+      setFormData(prev => ({ ...prev, [name]: value }));
+    }
   };
 
   const totalPago = (parseFloat(formData.peso_kg) || 0) * (parseFloat(formData.precio_compra) || 0);
+  console.log(`Calculating totalPago: ${formData.peso_kg} * ${formData.precio_compra} = ${totalPago}`);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -101,7 +121,7 @@ const RegistrarEntrega = () => {
 
     try {
       const token = localStorage.getItem('token');
-      const response = await fetch('http://localhost:5000/api/acopio/entregas', {
+      const response = await fetch(`${API_BASE_URL}/acopio/entregas`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -114,7 +134,8 @@ const RegistrarEntrega = () => {
           calidad: formData.calidad,
           tipo_cacao: formData.tipo_cacao,
           precio_compra: parseFloat(formData.precio_compra) || 0,
-          total_pago: totalPago
+          total_pago: totalPago,
+          producto_id: formData.producto_id ? parseInt(formData.producto_id) : null
         })
       });
 
@@ -146,7 +167,7 @@ const RegistrarEntrega = () => {
   };
 
   const resetForm = () => {
-    setFormData({ socio_id: '', parcela_id: '', peso_kg: '', calidad: 'Primera', tipo_cacao: 'Grano', precio_compra: '' });
+    setFormData({ socio_id: '', parcela_id: '', peso_kg: '', calidad: 'Primera', tipo_cacao: '', producto_id: '', precio_compra: '' });
     setSuccessData(null);
   };
 
@@ -182,6 +203,67 @@ const RegistrarEntrega = () => {
         {/* MODO ÉXITO / RECIBO QR */}
         {successData ? (
           <div className="bg-white p-8 rounded-3xl shadow-xl shadow-gray-200/50 border border-green-100 text-center animate-in fade-in slide-in-from-bottom-4">
+            {/* CSS inyectado para ocultar todo lo que no sea el ticket al imprimir */}
+            <style>{`
+              @media print {
+                /* Ocultar toda la página */
+                body * {
+                  visibility: hidden;
+                }
+                /* Mostrar únicamente el contenedor del ticket */
+                #printable-ticket, #printable-ticket * {
+                  visibility: visible;
+                }
+                #printable-ticket {
+                  position: absolute;
+                  left: 0;
+                  top: 0;
+                  width: 75mm;
+                  padding: 5mm;
+                  background: white;
+                  color: black;
+                  font-family: 'Courier New', Courier, monospace;
+                  font-size: 12px;
+                }
+                /* Ajustes de impresión */
+                @page {
+                  size: auto;
+                  margin: 0mm;
+                }
+              }
+            `}</style>
+
+            {/* Elemento oculto para impresión en papel térmico de 75mm */}
+            <div id="printable-ticket" className="hidden print:block text-center font-mono text-gray-900 text-xs">
+              <div className="font-bold text-base mb-1">APCOER</div>
+              <div className="text-[10px] text-gray-500 uppercase mb-2">Asociación de Productores de Cacao Entre Ríos</div>
+              <div className="border-b border-dashed border-gray-400 my-2"></div>
+              
+              <div className="text-left space-y-1 my-3">
+                <div><span className="font-bold">Fecha:</span> {new Date().toLocaleString()}</div>
+                <div><span className="font-bold">Lote QR:</span> {successData.codigo_qr}</div>
+                <div><span className="font-bold">Productor:</span> {successData.socio_nombre}</div>
+                <div><span className="font-bold">Tipo Cacao:</span> {successData.tipo_cacao || 'Grano'}</div>
+                <div><span className="font-bold">Precio Compra:</span> {parseFloat(successData.precio_compra || '0').toFixed(2)} BOB/kg</div>
+                <div><span className="font-bold">Peso Neto:</span> {successData.peso_kg} kg</div>
+                <div><span className="font-bold">Calidad:</span> {successData.calidad.toUpperCase()}</div>
+                <div><span className="font-bold">Recibido por:</span> {user?.nombre || 'Acopiador'}</div>
+                <div className="border-t border-dashed border-gray-400 pt-1 mt-1 font-bold text-sm flex justify-between">
+                  <span>Total Pago:</span>
+                  <span>{successData.total_pago.toFixed(2)} BOB</span>
+                </div>
+              </div>
+
+              <div className="border-b border-dashed border-gray-400 my-2"></div>
+
+              <div className="my-4 flex flex-col items-center">
+                {successData.qr_url && <img src={successData.qr_url} alt="Código QR" className="w-32 h-32 border border-gray-100 p-1 bg-white rounded-lg" />}
+                <span className="text-[9px] text-gray-500 mt-2 tracking-widest">{successData.codigo_qr}</span>
+              </div>
+
+              <div className="border-b border-dashed border-gray-400 my-2"></div>
+              <div className="text-[9px] text-gray-500 mt-2">¡Gracias por entregar un producto de calidad orgánica!</div>
+            </div>
             <div className="w-20 h-20 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle2 className="w-10 h-10" />
             </div>
@@ -340,19 +422,20 @@ const RegistrarEntrega = () => {
                   </select>
                 </div>
 
-                {/* TIPO DE CACAO */}
+                {/* PRODUCTO DE DESTINO (STOCK) */}
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Tipo de Cacao *</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-2">Producto de Destino *</label>
                   <select 
-                    name="tipo_cacao" 
+                    name="producto_id" 
                     required 
-                    value={formData.tipo_cacao} 
+                    value={formData.producto_id} 
                     onChange={handleChange}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-oro focus:border-oro transition-all"
+                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-oro focus:border-oro transition-all font-semibold"
                   >
-                    <option value="Grano">Cacao en Grano</option>
-                    <option value="Baba">Cacao en Baba</option>
-                    <option value="Mazorca">Mazorca de Cacao</option>
+                    <option value="">Seleccione un producto...</option>
+                    {productos.map(p => (
+                      <option key={p.id} value={p.id}>{p.nombre}</option>
+                    ))}
                   </select>
                 </div>
 
