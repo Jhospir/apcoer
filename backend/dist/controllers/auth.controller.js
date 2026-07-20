@@ -20,7 +20,7 @@ class AuthController {
         if (!user) {
             throw new errors_1.UnauthorizedError('Credenciales inválidas');
         }
-        const token = jsonwebtoken_1.default.sign({ id: user.id, email: user.email, rol: user.rol }, secret, { expiresIn: '24h' });
+        const token = jsonwebtoken_1.default.sign({ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol }, secret, { expiresIn: '24h' });
         res.json({
             message: 'Inicio de sesión exitoso',
             token,

@@ -12,6 +12,7 @@ const acopio_routes_1 = __importDefault(require("./routes/acopio.routes"));
 const trazabilidad_routes_1 = __importDefault(require("./routes/trazabilidad.routes"));
 const dashboard_routes_1 = __importDefault(require("./routes/dashboard.routes"));
 const productos_routes_1 = __importDefault(require("./routes/productos.routes"));
+const notificacion_routes_1 = __importDefault(require("./routes/notificacion.routes"));
 const errorHandler_1 = require("./middlewares/errorHandler");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
@@ -28,6 +29,7 @@ app.use('/api/acopio', acopio_routes_1.default);
 app.use('/api/trazabilidad', trazabilidad_routes_1.default);
 app.use('/api/dashboard', dashboard_routes_1.default);
 app.use('/api/productos', productos_routes_1.default);
+app.use('/api/notificaciones', notificacion_routes_1.default);
 // Ruta base
 app.get('/', (req, res) => {
     res.json({ message: 'Bienvenido a la API de APCOER v2.0' });

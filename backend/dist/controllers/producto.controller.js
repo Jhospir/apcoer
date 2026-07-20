@@ -2,6 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.ProductoController = void 0;
 const producto_model_1 = require("../models/producto.model");
+const notificacion_model_1 = require("../models/notificacion.model");
+const emailService_1 = require("../utils/emailService");
 const errors_1 = require("../utils/errors");
 class ProductoController {
     static getProductos = (0, errors_1.catchAsync)(async (req, res) => {
@@ -102,6 +104,8 @@ class ProductoController {
     static comprarProducto = (0, errors_1.catchAsync)(async (req, res) => {
         const { producto_id, cantidad_kg, direccion_entrega, forma_pago } = req.body;
         const clienteId = req.user?.id;
+        const clienteNombre = req.user?.nombre || 'Cliente';
+        const clienteEmail = req.user?.email || '';
         if (!clienteId) {
             throw new errors_1.UnauthorizedError('No autorizado');
         }
@@ -110,6 +114,30 @@ class ProductoController {
         }
         try {
             const order = await producto_model_1.ProductoModel.comprarProductoTransaction(clienteId, Number(producto_id), Number(cantidad_kg), direccion_entrega, forma_pago);
+            // Obtener datos del producto para notificaciones
+            const producto = await producto_model_1.ProductoModel.getProductoTrazabilidad(Number(producto_id));
+            const productoNombre = producto?.producto?.nombre || 'Producto de Cacao';
+            // 1. Notificación dentro del sistema
+            await notificacion_model_1.NotificacionModel.createAdminNotification({
+                titulo: `🛒 Compra Pendiente (#ORD-${order.ordenId})`,
+                mensaje: `El cliente ${clienteNombre} solicitó ${cantidad_kg} kg de "${productoNombre}" por Bs. ${order.total}. Forma de pago: ${forma_pago || 'No definida'}.`,
+                tipo: 'COMPRA_PENDIENTE',
+                link: '/dashboard/admin/ordenes'
+            });
+            // 2. Notificación al correo del Administrador
+            const adminEmails = await notificacion_model_1.NotificacionModel.getAdminEmails();
+            for (const email of adminEmails) {
+                await emailService_1.EmailService.sendPendingPurchaseNotification(email, {
+                    ordenId: order.ordenId,
+                    clienteNombre,
+                    clienteEmail,
+                    productoNombre,
+                    cantidadKg: Number(cantidad_kg),
+                    total: order.total,
+                    direccionEntrega: direccion_entrega,
+                    formaPago: forma_pago
+                });
+            }
             res.status(201).json({
                 message: 'Compra realizada exitosamente',
                 orden_id: order.ordenId,
@@ -155,6 +183,8 @@ class ProductoController {
         const id = Number(req.params.id);
         const { comprobante_url } = req.body;
         const clienteId = req.user?.id;
+        const clienteNombre = req.user?.nombre || 'Cliente';
+        const clienteEmail = req.user?.email || '';
         if (!comprobante_url) {
             throw new errors_1.BadRequestError('El comprobante_url es obligatorio');
         }
@@ -166,6 +196,28 @@ class ProductoController {
             throw new errors_1.ForbiddenError('No tienes permiso para actualizar esta orden');
         }
         const order = await producto_model_1.ProductoModel.updateOrdenComprobante(id, comprobante_url);
+        // Notificación en el sistema al adjuntar comprobante
+        await notificacion_model_1.NotificacionModel.createAdminNotification({
+            titulo: `💳 Comprobante de Pago Adjuntado (#ORD-${id})`,
+            mensaje: `El cliente ${clienteNombre} subió el comprobante de pago para la orden #ORD-${id}.`,
+            tipo: 'COMPRA_PENDIENTE',
+            link: '/dashboard/admin/ordenes'
+        });
+        // Notificación por correo al administrador
+        const adminEmails = await notificacion_model_1.NotificacionModel.getAdminEmails();
+        for (const email of adminEmails) {
+            await emailService_1.EmailService.sendPendingPurchaseNotification(email, {
+                ordenId: id,
+                clienteNombre,
+                clienteEmail,
+                productoNombre: order?.producto_nombre || 'Producto Cacao',
+                cantidadKg: Number(order?.cantidad_kg || 0),
+                total: Number(order?.total || 0),
+                direccionEntrega: order?.direccion_entrega,
+                formaPago: order?.forma_pago,
+                comprobanteUrl: comprobante_url
+            });
+        }
         res.json({ message: 'Comprobante de pago adjuntado con éxito', orden: order });
     });
 }

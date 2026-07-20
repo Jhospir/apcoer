@@ -24,7 +24,7 @@ export class AuthController {
     }
 
     const token = jwt.sign(
-      { id: user.id, email: user.email, rol: user.rol },
+      { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
       secret,
       { expiresIn: '24h' }
     );

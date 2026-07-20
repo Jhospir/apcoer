@@ -9,6 +9,7 @@ const secret = process.env.JWT_SECRET || 'supersecretjwtkey_apcoer_v2';
 export interface AuthRequest extends Request {
   user?: {
     id: number;
+    nombre?: string;
     email: string;
     rol: string;
   };

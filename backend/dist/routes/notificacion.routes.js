@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const notificacion_controller_1 = require("../controllers/notificacion.controller");
+const authJWT_1 = require("../middlewares/authJWT");
+const router = (0, express_1.Router)();
+router.use(authJWT_1.verifyToken);
+router.get('/', notificacion_controller_1.NotificacionController.getNotificaciones);
+router.put('/marcar-todas', notificacion_controller_1.NotificacionController.markAllAsRead);
+router.put('/:id/leer', notificacion_controller_1.NotificacionController.markAsRead);
+exports.default = router;
