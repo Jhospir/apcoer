@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../../utils/api';
+import { API_BASE_URL, getImageUrl } from '../../utils/api';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Loader2, Sparkles, Copy } from 'lucide-react';
@@ -255,7 +255,7 @@ const ComprarModal: React.FC<ComprarModalProps> = ({
                       </span>
                       {configPago.qr_pago_url ? (
                         <img
-                          src={`${API_BASE_URL}${configPago.qr_pago_url}`}
+                          src={getImageUrl(configPago.qr_pago_url)}
                           alt="QR Pago"
                           className="w-30 h-90 mx-auto object-contain bg-white rounded-xl border p-2 shadow-sm"
                         />
@@ -302,7 +302,7 @@ const ComprarModal: React.FC<ComprarModalProps> = ({
                           </div>
                           {usdtDetails.qr && (
                             <img
-                              src={`${API_BASE_URL}${usdtDetails.qr}`}
+                              src={getImageUrl(usdtDetails.qr)}
                               alt="QR USDT"
                               className="w-70 h-70 mx-auto object-contain bg-white border rounded-xl p-1.5 shadow-sm"
                             />

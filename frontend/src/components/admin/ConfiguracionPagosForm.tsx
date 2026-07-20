@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../../utils/api';
+import { API_BASE_URL, getImageUrl } from '../../utils/api';
 import React, { useState, useEffect } from 'react';
 import { Landmark, QrCode, UploadCloud, Loader2, DollarSign } from 'lucide-react';
 import type { ConfiguracionPago } from '../catalogo/ComprarModal';
@@ -235,7 +235,7 @@ const ConfiguracionPagosForm: React.FC<ConfiguracionPagosFormProps> = ({
               {qrPagoUrl ? (
                 <div className="relative group rounded-xl overflow-hidden border p-1 bg-white shadow-sm">
                   <img
-                    src={`${API_BASE_URL}${qrPagoUrl}`}
+                    src={getImageUrl(qrPagoUrl)}
                     alt="QR General"
                     className="w-24 h-24 object-contain"
                   />
@@ -289,7 +289,7 @@ const ConfiguracionPagosForm: React.FC<ConfiguracionPagosFormProps> = ({
               <div className="flex justify-center">
                 {usdtBinanceQr ? (
                   <img
-                    src={`${API_BASE_URL}${usdtBinanceQr}`}
+                    src={getImageUrl(usdtBinanceQr)}
                     alt="QR Binance"
                     className="w-24 h-24 object-contain bg-white border rounded-xl p-1"
                   />
@@ -336,7 +336,7 @@ const ConfiguracionPagosForm: React.FC<ConfiguracionPagosFormProps> = ({
               <div className="flex justify-center">
                 {usdtBitgetQr ? (
                   <img
-                    src={`${API_BASE_URL}${usdtBitgetQr}`}
+                    src={getImageUrl(usdtBitgetQr)}
                     alt="QR Bitget"
                     className="w-24 h-24 object-contain bg-white border rounded-xl p-1"
                   />
@@ -383,7 +383,7 @@ const ConfiguracionPagosForm: React.FC<ConfiguracionPagosFormProps> = ({
               <div className="flex justify-center">
                 {usdtBybitQr ? (
                   <img
-                    src={`${API_BASE_URL}${usdtBybitQr}`}
+                    src={getImageUrl(usdtBybitQr)}
                     alt="QR Bybit"
                     className="w-24 h-24 object-contain bg-white border rounded-xl p-1"
                   />

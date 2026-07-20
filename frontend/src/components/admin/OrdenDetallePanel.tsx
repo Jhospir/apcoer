@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '../../utils/api';
+import { API_BASE_URL, getImageUrl } from '../../utils/api';
 import React from 'react';
 import { FileText, User, Package, Eye, CheckCircle, Truck, XCircle } from 'lucide-react';
 
@@ -116,14 +116,14 @@ const OrdenDetallePanel: React.FC<OrdenDetallePanelProps> = ({
           <div className="space-y-2">
             <div className="relative group/img rounded-2xl overflow-hidden border border-gray-200 bg-gray-100 aspect-video flex items-center justify-center p-2">
               <img
-                src={`${API_BASE_URL}${orden.comprobante_url}`}
+                src={getImageUrl(orden.comprobante_url)}
                 alt="Comprobante"
                 className="w-full h-full object-contain cursor-zoom-in"
               />
               <div className="absolute inset-0 bg-black/40 opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center">
                 <button
                   type="button"
-                  onClick={() => window.open(`${API_BASE_URL}${orden.comprobante_url}`, '_blank')}
+                  onClick={() => window.open(getImageUrl(orden.comprobante_url), '_blank')}
                   className="p-2 bg-white text-cacao rounded-xl shadow-lg hover:scale-105 transition-transform flex items-center gap-1.5 text-xs font-bold"
                 >
                   <Eye className="w-4 h-4" /> Ver en Grande
